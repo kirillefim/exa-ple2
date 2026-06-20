@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Качественные фасадные работы в Санкт-Петербурге и Ленинградской области. Утепление, отделка, ремонт и монтаж фасадов. Бесплатный расчёт сметы. Гарантия 5 лет.">
+  <title>Фасадные работы в Санкт-Петербурге и Ленинградской области | ФасадМикс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles-ext.css">
+</head>
+<body>
+  <a class="anchor" id="dst" aria-hidden="true"></a>
+
+  <header class="header header--dark" id="header">
+    <div class="container header__inner">
+      <a class="logo" href="#dst">
+        <span class="logo__mark">FM</span>
+        <span class="logo__text">ФасадМикс</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Навигация">
+        <a href="#advantages" class="nav__link">Достоинства</a>
+        <a href="#services" class="nav__link">Услуги</a>
+        <a href="#portfolio" class="nav__link">Портфолио</a>
+        <a href="#about" class="nav__link">О компании</a>
+        <a href="#calculator" class="nav__link">Стоимость</a>
+        <a href="#calculator-tool" class="nav__link">Калькулятор</a>
+        <a href="#faq" class="nav__link">Ответы</a>
+      </nav>
+      <div class="header__actions">
+        <a class="header__phone" href="tel:+79043343939">+7 904 334 39 39</a>
+        <a class="btn btn--primary header__cta" href="#contact">Оставить заявку</a>
+      </div>
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero__ribbon" id="hero-ribbon" aria-hidden="true"></div>
+      <div class="hero__overlay"></div>
+      <div class="container hero__content">
+        <div class="hero__text reveal">
+          <p class="hero__label">Санкт-Петербург и Ленинградская область</p>
+          <h1 class="hero__title">Фасадные работы под ключ<br>в Санкт-Петербурге и <em>Ленинградской области</em></h1>
+          <p class="hero__desc">Утепление, штукатурка и отделка фасадов по договору, с фиксированной сметой и гарантией 5 лет. Бесплатный расчёт сметы.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#calculator-tool">Получить расчёт сметы</a>
+            <a class="btn btn--outline btn--lg" href="#services">Наши услуги</a>
+          </div>
+        </div>
+        <div class="hero__stats reveal reveal--delay">
+          <div class="stat-card">
+            <span class="stat-card__num" data-count="100">0</span><span class="stat-card__plus">+</span>
+            <span class="stat-card__label">реализованных проектов</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__num" data-count="15">0</span>
+            <span class="stat-card__label">лет опыта работы</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__num" data-count="5">0</span>
+            <span class="stat-card__label">лет гарантии</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="advantages">
+      <div class="container">
+        <p class="section-label">6 главных причин</p>
+        <h2 class="section-title">Почему к нам обращаются за отделкой фасадов</h2>
+        <div class="advantages" id="advantages-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--light" id="services">
+      <div class="container">
+        <p class="section-label">Наши услуги</p>
+        <h2 class="section-title">Наши услуги по отделке фасадов</h2>
+        <div class="service-cards" id="main-services"></div>
+        <div class="section-actions section-actions--row">
+          <a class="btn btn--primary" href="#contact">Заказать отделку фасадов</a>
+          <a class="btn btn--outline" href="#contact">Скачать свод технических решений по СФТК</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="extra-services">
+      <div class="container">
+        <p class="section-label">Наши услуги</p>
+        <h2 class="section-title">Также мы выполняем:</h2>
+        <ul class="extra-list" id="extra-services-list"></ul>
+        <div class="manager-banner">
+          <img class="manager-banner__photo" src="https://static.tildacdn.com/tild6538-6132-4237-a435-386537663862/worker_2.png" alt="Менеджер" width="120" height="120">
+          <div>
+            <h3>Свяжитесь с нашим менеджером!</h3>
+            <p>Он проконсультирует вас по любым вопросам и поможет подобрать подходящие варианты услуг для решения вашей задачи!</p>
+            <a class="btn btn--primary" href="#contact">Заказать услуги строителей</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--light" id="portfolio">
+      <div class="container">
+        <p class="section-label">Портфолио</p>
+        <h2 class="section-title">Примеры фасадных работ</h2>
+        <div class="portfolio-grid" id="portfolio-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--light" id="about">
+      <div class="container">
+        <p class="section-label">Опыт</p>
+        <h2 class="section-title">О компании Фасадмикс</h2>
+        <div class="about-grid" id="about-grid"></div>
+        <div class="about-promo">
+          <h3>Фасадмикс — ваш надёжный партнёр в мире фасадных работ</h3>
+          <p>Выбирая нас, вы выбираете лучших!</p>
+        </div>
+        <ul class="stats-row">
+          <li><strong>100+</strong><span>реализованных проектов</span></li>
+          <li><strong>15 лет</strong><span>опыт работы</span></li>
+          <li><strong>СП по СФТК</strong><span>соблюдение альбомов технических решений</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="calculator">
+      <div class="container">
+        <p class="section-label">Стоимость</p>
+        <h2 class="section-title">Стоимость отделки фасадов</h2>
+        <div class="info-cards">
+          <article class="info-card">
+            <h3>Фиксируем цену перед договором</h3>
+            <p>Фиксируем цену перед договором, то есть в дальнейшем не раздуваем цифры. Считаем материалы и работы один раз.</p>
+          </article>
+          <article class="info-card">
+            <h3>Точный расчёт сметы</h3>
+            <p>Точный расчёт сметы по отделке фасада частного дома возможно выполнить только в случае выезда на объект, проведения всех замеров и уточнения максимального количества нюансов и потребностей клиента.</p>
+          </article>
+        </div>
+        <div class="calc-block" id="calculator-tool">
+          <h3 class="calc-block__title">Калькулятор предварительной стоимости</h3>
+          <p class="calc-block__lead">Укажите площадь и материал — получите ориентировочную сумму. Точная смета после бесплатного выезда замерщика.</p>
+          <div class="calculator">
+            <div class="calculator__preview" aria-live="polite">
+              <div class="calculator__preview-media">
+                <img id="material-preview" src="images/materials/wet-facade-texture.png" alt="Мокрый фасад (штукатурка)">
+              </div>
+              <div class="calculator__preview-info">
+                <p class="calculator__preview-label">Выбранный материал</p>
+                <h4 class="calculator__preview-name" id="material-preview-name">Мокрый фасад (штукатурка)</h4>
+                <p class="calculator__preview-price" id="material-preview-price">650 ₽/м²</p>
+                <p class="calculator__preview-stock" id="material-stock">В наличии: 2 000 м²</p>
+              </div>
+            </div>
+            <div class="calculator__form">
+              <div class="field">
+                <label for="area">Площадь фасада, м²</label>
+                <div class="area-presets" id="area-presets">
+                  <button type="button" class="area-preset" data-area="100">Дом ~100 м²</button>
+                  <button type="button" class="area-preset area-preset--active" data-area="150">~150 м²</button>
+                  <button type="button" class="area-preset" data-area="200">Коттедж ~200 м²</button>
+                  <button type="button" class="area-preset" data-area="1000">МКД ~1000 м²</button>
+                </div>
+                <div class="range-row">
+                  <div class="range-custom">
+                    <div class="range-custom__track">
+                      <div class="range-custom__fill" id="range-fill"></div>
+                    </div>
+                    <div class="range-custom__scale" aria-hidden="true">
+                      <span>10</span>
+                      <span>10 000</span>
+                    </div>
+                    <input type="range" id="area-range" min="10" max="10000" value="150" step="1" aria-describedby="area-hint">
+                  </div>
+                  <div class="area-input-group">
+                    <input type="text" id="area" inputmode="numeric" value="150" autocomplete="off" aria-label="Площадь в квадратных метрах">
+                    <span class="area-input-group__unit">м²</span>
+                  </div>
+                </div>
+                <small class="hint" id="area-hint">От 10 до 10 000 м²</small>
+                <small class="hint hint--warn" id="area-warn" hidden></small>
+              </div>
+              <div class="field">
+                <span class="field-label" id="material-label">Материал облицовки</span>
+                <div class="material-list" id="material-list" role="radiogroup" aria-labelledby="material-label"></div>
+                <input type="hidden" id="material" value="wet_facade">
+              </div>
+            </div>
+            <aside class="calculator__result">
+              <p class="calculator__result-label">Предварительная смета</p>
+              <p class="calculator__formula" id="result-formula">150 м² × 650 ₽/м²</p>
+              <dl class="result-list">
+                <div><dt>Базовая стоимость</dt><dd id="result-base">—</dd></div>
+                <div class="result-list__discount" id="discount-row" hidden><dt>Скидка</dt><dd id="result-discount">—</dd></div>
+              </dl>
+              <div class="calculator__total">
+                <span class="calculator__total-label">Итого</span>
+                <span class="calculator__total-value" id="result-total" data-value="0">—</span>
+              </div>
+              <div class="alert alert--info" id="vip-alert" hidden>Крупный проект — менеджер свяжется с вами в приоритетном порядке</div>
+              <div class="alert alert--success" id="wholesale-alert" hidden>Большая площадь — рекомендуем индивидуальный расчёт материалов</div>
+              <button class="btn btn--light btn--block" type="button" id="to-application">Оставить заявку с расчётом</button>
+            </aside>
+          </div>
+        </div>
+
+        <div class="section-actions section-actions--row">
+          <a class="btn btn--outline" href="#contact">Скачать пример договора</a>
+          <a class="btn btn--outline" href="#contact">Скачать прайс-лист</a>
+          <a class="btn btn--primary" href="#contact">Заказать услуги строителей</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--light" id="steps">
+      <div class="container">
+        <p class="section-label">Как мы работаем</p>
+        <h2 class="section-title">6 шагов до вашего идеального фасада</h2>
+        <div class="steps" id="steps-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <p class="section-label">Ответы</p>
+        <h2 class="section-title">Ответы на частые вопросы</h2>
+        <div class="faq" id="faq-list"></div>
+      </div>
+    </section>
+
+    <section class="section section--contact" id="contact">
+      <div class="container">
+        <h2 class="section-title">Остались вопросы? Хотите заказать фасад?</h2>
+        <p class="cta-lead">Оставьте свои контакты — наш специалист с вами свяжется.</p>
+        <div class="contact-grid">
+          <form class="form" id="lead-form" novalidate>
+            <div class="field">
+              <label for="name">Ваше имя</label>
+              <input type="text" id="name" name="name" autocomplete="name" required placeholder="Ваше имя">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" required placeholder="Ваш e-mail">
+              </div>
+              <div class="field">
+                <label for="phone">Телефон</label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" required placeholder="+7 (___) ___-__-__">
+              </div>
+            </div>
+            <div class="field">
+              <label for="telegram">Telegram</label>
+              <input type="text" id="telegram" name="telegram" placeholder="Telegram">
+            </div>
+            <div class="field">
+              <label for="comment">Какая услуга вас интересует?</label>
+              <input type="text" id="comment" name="comment" placeholder="Какая услуга вас интересует?">
+            </div>
+            <div class="field field--hidden" aria-hidden="true">
+              <label for="form-area">Площадь, м²</label>
+              <input type="number" id="form-area" name="area" min="10" max="10000">
+              <select id="form-material" name="material"></select>
+            </div>
+            <label class="checkbox">
+              <input type="checkbox" id="consent" required>
+              <span>Я принимаю <a href="#privacy">Политику конфиденциальности</a></span>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="newsletter" checked>
+              <span>Согласие на e-mail рассылку скидок и информации на тему строительства</span>
+            </label>
+            <button class="btn btn--primary btn--lg btn--block" type="submit">Отправить заявку на услугу</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="contact-info">
+            <a class="contact-phone" href="tel:+79043343939">+7 904 334 39 39</a>
+            <a class="contact-email" href="mailto:info@fasadmiks.ru">info@fasadmiks.ru</a>
+            <p>Фасадные работы «под ключ» с заключением договора и 5-летней гарантией.<br>Фиксированная цена на материалы и работу.<br>Бесплатный расчёт сметы.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="privacy">
+    <div class="container footer__grid">
+      <div>
+        <a class="logo logo--footer" href="#dst">
+          <span class="logo__mark">FM</span>
+          <span class="logo__text">ФасадМикс</span>
+        </a>
+        <p class="footer__tagline">Фасадные работы «под ключ» с договором и 5-летней гарантией.</p>
+      </div>
+      <nav class="footer__nav">
+        <a href="#advantages">Достоинства</a>
+        <a href="#services">Услуги</a>
+        <a href="#portfolio">Портфолио</a>
+        <a href="#about">О компании</a>
+        <a href="#calculator">Стоимость</a>
+        <a href="#calculator-tool">Калькулятор</a>
+        <a href="#faq">Ответы</a>
+      </nav>
+      <div class="footer__contacts">
+        <a href="tel:+79043343939">+7 904 334 39 39</a>
+        <a href="mailto:info@fasadmiks.ru">info@fasadmiks.ru</a>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <p>© ФасадМикс · Маркетинг — Агапов</p>
+      <a href="#privacy">Политика конфиденциальности</a>
+    </div>
+    <div class="container privacy-text">
+      <p><strong>Политика в отношении обработки персональных данных</strong></p>
+      <p>Настоящая политика обработки персональных данных составлена в соответствии с требованиями Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» и определяет порядок обработки персональных данных и меры по обеспечению безопасности персональных данных, предпринимаемые ИП Гуржий Н.Н. (далее — Оператор).</p>
+      <p>Политика применяется ко всей информации, которую Оператор может получить о посетителях веб-сайта. По вопросам обработки персональных данных: <a href="mailto:info@fasadmiks.ru">info@fasadmiks.ru</a>.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/portfolio-images.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

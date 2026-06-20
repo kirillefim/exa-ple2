@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="87=5A-F5=B@ A :;8=:5@=K< D0A04><">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#0f1419"/>
+    </linearGradient>
+    <pattern id="clinker" width="24" height="12" patternUnits="userSpaceOnUse">
+      <rect width="24" height="12" fill="#7c2d12"/>
+      <rect x="0" y="0" width="11" height="5" fill="#9a3412"/>
+      <rect x="12" y="0" width="12" height="5" fill="#b45309"/>
+      <rect x="6" y="6" width="11" height="6" fill="#92400e"/>
+      <rect x="0" y="6" width="5" height="6" fill="#78350f"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky2)"/>
+  <rect y="430" width="800" height="70" fill="#111827"/>
+  <rect x="200" y="60" width="400" height="370" fill="url(#clinker)" stroke="#451a03" stroke-width="3"/>
+  <g fill="#1e293b" opacity="0.85">
+    <rect x="240" y="100" width="70" height="90" rx="2"/>
+    <rect x="330" y="100" width="70" height="90" rx="2"/>
+    <rect x="420" y="100" width="70" height="90" rx="2"/>
+    <rect x="510" y="100" width="50" height="90" rx="2"/>
+    <rect x="240" y="210" width="70" height="90" rx="2"/>
+    <rect x="330" y="210" width="70" height="90" rx="2"/>
+    <rect x="420" y="210" width="70" height="90" rx="2"/>
+    <rect x="510" y="210" width="50" height="90" rx="2"/>
+    <rect x="240" y="320" width="320" height="70" rx="2"/>
+  </g>
+  <rect x="355" y="320" width="90" height="110" fill="#0f172a"/>
+  <text x="24" y="36" fill="#fb923c" font-family="Arial,sans-serif" font-size="14" font-weight="bold">;8=:5@=0O >1;8F>2:0 � 187=5A-F5=B@</text>
+</svg>
