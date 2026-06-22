@@ -41,6 +41,7 @@ const FasadForm = (function () {
           comment: data.comment,
           area: data.area,
           material: data.material,
+          materials_breakdown: data.materials_breakdown || null,
           estimated_cost: data.estimated_cost,
           newsletter: data.newsletter,
           status: 'new',
@@ -73,15 +74,24 @@ const FasadForm = (function () {
       statusEl.className = 'form-status';
 
       var calc = getLastCalculation ? getLastCalculation() : null;
+      var calcArea = calc ? (calc.totalArea != null ? calc.totalArea : calc.area) : 0;
       var data = {
         name: form.name.value.trim(),
         phone: form.phone.value.trim(),
         email: form.email.value.trim(),
         telegram: form.telegram.value.trim(),
         comment: form.comment.value.trim(),
-        area: Number(form.area.value) || (calc ? calc.area : 0),
-        material: form.material.value || (calc ? calc.material.id : ''),
-        estimated_cost: calc ? calc.total : 0,
+        area: Number(form.area.value) || calcArea,
+        material: form.material.value || (calc && calc.material ? calc.material.id : ''),
+        materials_breakdown: calc && calc.lines ? calc.lines.map(function (line) {
+          return {
+            materialId: line.materialId,
+            name: line.material.name,
+            area: line.area,
+            subtotal: line.subtotal,
+          };
+        }) : null,
+        estimated_cost: calc && calc.isValid !== false ? calc.total : 0,
         consent: form.consent.checked,
         newsletter: form.newsletter.checked,
       };
@@ -110,12 +120,15 @@ const FasadForm = (function () {
   }
 
   function prefillFromCalculator(calc) {
-    document.getElementById('form-area').value = calc.area;
-    if (FasadCalculator.setMaterialId) FasadCalculator.setMaterialId(calc.material.id, false);
+    if (!calc || calc.isValid === false) return;
+
+    var totalArea = calc.totalArea != null ? calc.totalArea : calc.area;
+    document.getElementById('form-area').value = totalArea;
     document.getElementById('form-material').value = calc.material.id;
+
     var comment = document.getElementById('comment');
-    if (!comment.value.trim()) {
-      comment.value = 'Расчёт с сайта: ' + calc.area + ' м², ' + calc.material.name + ', ~' + Math.round(calc.total).toLocaleString('ru-RU') + ' ₽';
+    if (!comment.value.trim() && FasadCalculator.getBreakdownText) {
+      comment.value = FasadCalculator.getBreakdownText(calc);
     }
     document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
   }

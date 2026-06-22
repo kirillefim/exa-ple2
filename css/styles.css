@@ -109,11 +109,9 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 .header--dark .nav__link { color: rgba(255,255,255,0.85); }
 .header--dark .nav__link:hover { color: #fff; }
 .header--dark .logo__text { color: #fff; }
-.header--dark .logo__mark { background: rgba(255,255,255,0.15); color: #fff; }
 .header--dark.header--scrolled .nav__link { color: var(--color-text-muted); }
 .header--dark.header--scrolled .nav__link:hover { color: var(--color-text); }
 .header--dark.header--scrolled .logo__text { color: var(--color-text); }
-.header--dark.header--scrolled .logo__mark { background: var(--color-accent); color: #fff; }
 
 .header__inner {
   display: flex;
@@ -135,15 +133,10 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 .logo__mark {
   width: 40px;
   height: 40px;
-  background: var(--color-accent);
-  color: #fff;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: -0.02em;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  border-radius: 50%;
 }
 .logo__text {
   font-weight: 600;
@@ -226,12 +219,21 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(26, 26, 24, 0.55) 0%,
-    rgba(26, 26, 24, 0.35) 45%,
-    rgba(26, 26, 24, 0.82) 100%
-  );
+  background:
+    linear-gradient(
+      105deg,
+      rgba(26, 26, 24, 0.93) 0%,
+      rgba(26, 26, 24, 0.82) 40%,
+      rgba(26, 26, 24, 0.45) 72%,
+      rgba(26, 26, 24, 0.25) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(26, 26, 24, 0.35) 0%,
+      rgba(26, 26, 24, 0.08) 42%,
+      rgba(26, 26, 24, 0.55) 78%,
+      rgba(26, 26, 24, 0.88) 100%
+    );
 }
 
 .hero__content {

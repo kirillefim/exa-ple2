@@ -1,21 +1,22 @@
-/** Калькулятор — правила B-01, B-02, B-03, B-04, B-07 */
+/** Калькулятор — правила B-01, B-02, B-03, B-04, B-07; мультиматериальный MVP */
 const FasadCalculator = (function () {
   const { MATERIALS } = FASAD_DATA;
   const STORAGE_KEY = 'fasad_calculator_state';
   const AREA_MIN = 10;
   const AREA_MAX = 10000;
+  const LINE_AREA_MIN = 1;
+  const MAX_LINES = 6;
 
-  var materialInput;
-  var materialList;
-  var formMaterial;
-  var recalc;
-  var areaRange;
-  var areaInput;
-  var rangeFill;
-  var areaPresets;
+  var calcLinesEl;
+  var addLineBtn;
   var previewRoot;
   var totalEl;
+  var totalAreaEl;
   var totalAnimFrame;
+  var recalc;
+  var lineCounter = 0;
+  var activeLineId = null;
+  var items = [];
 
   function formatMoney(n) {
     return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(n);
@@ -36,47 +37,130 @@ const FasadCalculator = (function () {
     return Number.isFinite(n) ? n : null;
   }
 
-  function normalizeArea(value) {
+  function normalizeLineArea(value) {
     var n = parseArea(value);
-    if (n === null) return AREA_MIN;
-    return clamp(Math.round(n), AREA_MIN, AREA_MAX);
+    if (n === null) return null;
+    return clamp(Math.round(n), LINE_AREA_MIN, AREA_MAX);
   }
 
-  function calculate({ area, materialId }) {
-    const material = MATERIALS.find((m) => m.id === materialId) || MATERIALS[0];
-    const validArea = normalizeArea(area);
-    const base = validArea * material.pricePerM2;
+  function getMaterial(materialId) {
+    return MATERIALS.find(function (m) { return m.id === materialId; }) || MATERIALS[0];
+  }
 
-    let discountPercent = 0;
-    if (base > 1000000) discountPercent = 5;
-
-    const discountAmount = base * (discountPercent / 100);
-    const total = base - discountAmount;
-
+  function createLine(materialId, area) {
+    lineCounter += 1;
     return {
-      area: validArea,
-      material,
-      base,
-      discountPercent,
-      discountAmount,
-      total,
-      isVip: total > 500000,
-      isWholesale: validArea > 1000,
+      id: 'line-' + lineCounter,
+      materialId: materialId || MATERIALS[0].id,
+      area: area != null ? String(area) : '150',
     };
   }
 
-  function updateRangeFill(value) {
-    if (!rangeFill) return;
-    var percent = ((Number(value) - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
-    rangeFill.style.width = clamp(percent, 0, 100) + '%';
+  function normalizeState(rawItems) {
+    if (!rawItems || !rawItems.length) {
+      return [createLine(MATERIALS[0].id, 150)];
+    }
+    return rawItems.slice(0, MAX_LINES).map(function (item) {
+      var line = createLine(item.materialId, item.area);
+      return line;
+    });
   }
 
-  function updateAreaPresets(area) {
-    if (!areaPresets) return;
-    var normalized = normalizeArea(area);
-    areaPresets.querySelectorAll('.area-preset').forEach(function (btn) {
-      btn.classList.toggle('area-preset--active', Number(btn.dataset.area) === normalized);
+  function migrateStoredState(state) {
+    if (!state) return null;
+    if (state.items && state.items.length) {
+      return { items: state.items, activeLineId: state.activeLineId || null };
+    }
+    if (state.materialId || state.area) {
+      return {
+        items: [{ materialId: state.materialId || MATERIALS[0].id, area: state.area || 150 }],
+      };
+    }
+    return null;
+  }
+
+  function calculate(state) {
+    var rawItems = state.items;
+    if (!rawItems && state.area && state.materialId) {
+      rawItems = [{ materialId: state.materialId, area: state.area }];
+    }
+    if (!rawItems || !rawItems.length) {
+      rawItems = [{ materialId: MATERIALS[0].id, area: 150 }];
+    }
+
+    var lines = [];
+    var hasInvalid = false;
+    var hasEmpty = false;
+
+    rawItems.forEach(function (item) {
+      var material = getMaterial(item.materialId);
+      var parsed = parseArea(item.area);
+      if (parsed === null && String(item.area).trim() === '') {
+        hasEmpty = true;
+        return;
+      }
+      if (parsed === null) {
+        hasInvalid = true;
+        return;
+      }
+      if (parsed < LINE_AREA_MIN) {
+        hasInvalid = true;
+        return;
+      }
+      var area = clamp(Math.round(parsed), LINE_AREA_MIN, AREA_MAX);
+      lines.push({
+        id: item.id,
+        materialId: material.id,
+        material: material,
+        area: area,
+        subtotal: area * material.pricePerM2,
+      });
     });
+
+    var totalArea = lines.reduce(function (sum, line) { return sum + line.area; }, 0);
+    var base = lines.reduce(function (sum, line) { return sum + line.subtotal; }, 0);
+
+    var discountPercent = 0;
+    if (base > 1000000) discountPercent = 5;
+
+    var discountAmount = base * (discountPercent / 100);
+    var total = base - discountAmount;
+
+    return {
+      lines: lines,
+      totalArea: totalArea,
+      base: base,
+      discountPercent: discountPercent,
+      discountAmount: discountAmount,
+      total: total,
+      isVip: total > 500000,
+      isWholesale: totalArea > 1000,
+      isValid: !hasInvalid && !hasEmpty && lines.length > 0 && totalArea >= AREA_MIN && totalArea <= AREA_MAX,
+      hasEmpty: hasEmpty,
+      hasInvalid: hasInvalid,
+      material: lines[0] ? lines[0].material : MATERIALS[0],
+      area: totalArea,
+    };
+  }
+
+  function getBreakdownText(result) {
+    if (!result || !result.lines || !result.lines.length) return '';
+
+    if (result.lines.length === 1) {
+      var line = result.lines[0];
+      return 'Расчёт с сайта: ' + line.area + ' м², ' + line.material.name + ', ~' +
+        Math.round(result.total).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    var parts = result.lines.map(function (line) {
+      return '• ' + line.material.name + ' — ' + line.area + ' м² × ' +
+        formatMoney(line.material.pricePerM2) + '/м² = ' + formatMoney(line.subtotal);
+    });
+
+    return 'Расчёт с сайта (комбинированный фасад):\n' +
+      parts.join('\n') +
+      '\nОбщая площадь: ' + result.totalArea + ' м²' +
+      '\nИтого: ~' + Math.round(result.total).toLocaleString('ru-RU') + ' ₽';
   }
 
   function updateMaterialPreview(material) {
@@ -99,11 +183,20 @@ const FasadCalculator = (function () {
     }, 280);
   }
 
-  function updateFormula(result) {
-    var formula = document.getElementById('result-formula');
-    if (!formula) return;
-    formula.textContent =
-      formatNumber(result.area) + ' м² × ' + formatMoney(result.material.pricePerM2) + '/м²';
+  function updateBreakdown(result) {
+    var breakdown = document.getElementById('result-breakdown');
+    if (!breakdown) return;
+
+    if (!result.isValid) {
+      breakdown.innerHTML = '<li class="result-breakdown__empty">—</li>';
+      return;
+    }
+
+    breakdown.innerHTML = result.lines.map(function (line) {
+      return '<li><span class="result-breakdown__label">' + line.area + ' м² × ' +
+        formatMoney(line.material.pricePerM2) + '/м²</span>' +
+        '<span class="result-breakdown__value">' + formatMoney(line.subtotal) + '</span></li>';
+    }).join('');
   }
 
   function animateTotal(targetValue) {
@@ -148,34 +241,148 @@ const FasadCalculator = (function () {
     totalAnimFrame = requestAnimationFrame(step);
   }
 
-  function renderResult(result) {
-    document.getElementById('result-base').textContent = formatMoney(result.base);
-    animateTotal(result.total);
-    updateFormula(result);
-    updateMaterialPreview(result.material);
-    updateRangeFill(result.area);
-    updateAreaPresets(result.area);
+  function setActiveLine(lineId) {
+    activeLineId = lineId;
+    if (!calcLinesEl) return;
+    calcLinesEl.querySelectorAll('.calc-line').forEach(function (row) {
+      row.classList.toggle('calc-line--active', row.dataset.id === lineId);
+    });
+    var line = items.find(function (item) { return item.id === lineId; });
+    if (line) updateMaterialPreview(getMaterial(line.materialId));
+  }
 
-    const discountRow = document.getElementById('discount-row');
-    if (result.discountPercent > 0) {
+  function readItemsFromDom() {
+    if (!calcLinesEl) return items;
+    return Array.prototype.map.call(calcLinesEl.querySelectorAll('.calc-line'), function (row) {
+      return {
+        id: row.dataset.id,
+        materialId: row.querySelector('.calc-line__material').value,
+        area: row.querySelector('.calc-line__area-input').value,
+      };
+    });
+  }
+
+  function syncItemsFromDom() {
+    items = readItemsFromDom();
+    return items;
+  }
+
+  function renderMaterialOptions(selectedId) {
+    return MATERIALS.map(function (m) {
+      return '<option value="' + m.id + '"' + (m.id === selectedId ? ' selected' : '') + '>' +
+        m.name + '</option>';
+    }).join('');
+  }
+
+  function renderCalcLines() {
+    if (!calcLinesEl) return;
+
+    calcLinesEl.innerHTML = items.map(function (item, index) {
+      var canRemove = items.length > 1;
+      return '<div class="calc-line' + (item.id === activeLineId ? ' calc-line--active' : '') +
+        '" role="listitem" data-id="' + item.id + '">' +
+        '<span class="calc-line__num">' + (index + 1) + '</span>' +
+        '<select class="calc-line__material" aria-label="Материал позиции ' + (index + 1) + '">' +
+        renderMaterialOptions(item.materialId) +
+        '</select>' +
+        '<div class="calc-line__area">' +
+        '<input type="text" class="calc-line__area-input" inputmode="numeric" value="' + item.area +
+        '" aria-label="Площадь позиции ' + (index + 1) + '">' +
+        '<span class="calc-line__unit">м²</span>' +
+        '</div>' +
+        (canRemove
+          ? '<button type="button" class="calc-line__remove" aria-label="Удалить позицию ' + (index + 1) + '">×</button>'
+          : '<span class="calc-line__remove calc-line__remove--placeholder" aria-hidden="true"></span>') +
+        '</div>';
+    }).join('');
+
+    calcLinesEl.querySelectorAll('.calc-line').forEach(function (row) {
+      row.addEventListener('mousedown', function () { setActiveLine(row.dataset.id); });
+      row.addEventListener('focusin', function () { setActiveLine(row.dataset.id); });
+
+      row.querySelector('.calc-line__material').addEventListener('change', function () {
+        syncItemsFromDom();
+        setActiveLine(row.dataset.id);
+        recalc();
+      });
+
+      var areaInput = row.querySelector('.calc-line__area-input');
+      areaInput.addEventListener('input', recalc);
+      areaInput.addEventListener('blur', function () {
+        var normalized = normalizeLineArea(areaInput.value);
+        if (normalized !== null) areaInput.value = String(normalized);
+        syncItemsFromDom();
+        recalc();
+      });
+      areaInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); areaInput.blur(); }
+      });
+
+      var removeBtn = row.querySelector('.calc-line__remove:not(.calc-line__remove--placeholder)');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', function () {
+          syncItemsFromDom();
+          items = items.filter(function (item) { return item.id !== row.dataset.id; });
+          if (activeLineId === row.dataset.id) activeLineId = items[0] ? items[0].id : null;
+          renderCalcLines();
+          recalc();
+        });
+      }
+    });
+
+    if (addLineBtn) addLineBtn.disabled = items.length >= MAX_LINES;
+    if (!activeLineId && items[0]) setActiveLine(items[0].id);
+  }
+
+  function updateTotalAreaDisplay(result) {
+    if (!totalAreaEl) return;
+    if (!result.isValid && result.hasEmpty) {
+      totalAreaEl.textContent = '—';
+      return;
+    }
+    if (result.lines.length) {
+      totalAreaEl.textContent = formatNumber(result.totalArea) + ' м²';
+    } else {
+      totalAreaEl.textContent = '—';
+    }
+  }
+
+  function renderResult(result) {
+    document.getElementById('result-base').textContent = result.isValid ? formatMoney(result.base) : '—';
+    animateTotal(result.isValid ? result.total : NaN);
+    updateBreakdown(result);
+    updateTotalAreaDisplay(result);
+
+    if (result.isValid && activeLineId) {
+      var activeLine = result.lines.find(function (line) { return line.id === activeLineId; });
+      updateMaterialPreview(activeLine ? activeLine.material : result.material);
+    }
+
+    var discountRow = document.getElementById('discount-row');
+    var discountValue = document.getElementById('result-discount');
+    if (result.isValid && result.discountPercent > 0) {
       discountRow.hidden = false;
-      document.getElementById('result-discount').textContent =
+      discountValue.textContent =
         '-' + result.discountPercent + '% (' + formatMoney(result.discountAmount) + ')';
     } else {
       discountRow.hidden = true;
+      discountValue.textContent = '—';
     }
 
-    document.getElementById('vip-alert').hidden = !result.isVip;
-    document.getElementById('wholesale-alert').hidden = !result.isWholesale;
+    document.getElementById('vip-alert').hidden = !(result.isValid && result.isVip);
+    document.getElementById('wholesale-alert').hidden = !(result.isValid && result.isWholesale);
   }
 
   function renderPending(message) {
     document.getElementById('result-base').textContent = '—';
     animateTotal(NaN);
-    document.getElementById('result-formula').textContent = '—';
+    updateBreakdown({ isValid: false, lines: [] });
     document.getElementById('discount-row').hidden = true;
+    document.getElementById('result-discount').textContent = '—';
     document.getElementById('vip-alert').hidden = true;
     document.getElementById('wholesale-alert').hidden = true;
+    if (totalAreaEl) totalAreaEl.textContent = '—';
+
     var warn = document.getElementById('area-warn');
     if (message) {
       warn.textContent = message;
@@ -185,81 +392,46 @@ const FasadCalculator = (function () {
     }
   }
 
-  function highlightMaterial(materialId) {
-    if (!materialList) return;
-    materialList.querySelectorAll('.material-card').forEach(function (card) {
-      var active = card.dataset.id === materialId;
-      card.classList.toggle('material-card--active', active);
-      card.setAttribute('aria-checked', active ? 'true' : 'false');
-    });
-  }
-
-  function setMaterialId(materialId, shouldRecalc) {
-    var material = MATERIALS.find(function (m) { return m.id === materialId; }) || MATERIALS[0];
-    materialInput.value = material.id;
-    highlightMaterial(material.id);
-    updateMaterialPreview(material);
-    if (formMaterial) formMaterial.value = material.id;
-    if (shouldRecalc !== false && recalc) recalc();
-    return material.id;
-  }
-
-  function renderMaterialList() {
-    materialList.innerHTML = MATERIALS.map(function (m) {
-      return '<button type="button" class="material-card" role="radio" data-id="' + m.id + '" aria-checked="false">' +
-        '<span class="material-card__photo"><img src="' + m.image + '" alt="' + m.name + '" loading="lazy"></span>' +
-        '<span class="material-card__body">' +
-        '<span class="material-card__name">' + m.name + '</span>' +
-        '<span class="material-card__price">' + formatMoney(m.pricePerM2) + '/м²</span>' +
-        '</span></button>';
-    }).join('');
-
-    materialList.querySelectorAll('.material-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        setMaterialId(card.dataset.id);
-      });
-    });
-  }
-
-  function setAreaValue(value) {
-    var normalized = normalizeArea(value);
-    areaInput.value = String(normalized);
-    areaRange.value = normalized;
-    updateRangeFill(normalized);
-    updateAreaPresets(normalized);
+  function getValidationMessage(result) {
+    if (result.hasInvalid) return 'Допустимы только цифры. Минимум ' + LINE_AREA_MIN + ' м² на позицию.';
+    if (result.hasEmpty) return 'Заполните площадь во всех позициях.';
+    if (result.totalArea > AREA_MAX) return 'Суммарная площадь не более ' + formatNumber(AREA_MAX) + ' м².';
+    if (result.lines.length && result.totalArea < AREA_MIN) {
+      return 'Общая площадь от ' + AREA_MIN + ' м² — добавьте метры или ещё одну позицию.';
+    }
+    return null;
   }
 
   function init(onCalcChange) {
-    areaRange = document.getElementById('area-range');
-    areaInput = document.getElementById('area');
-    materialInput = document.getElementById('material');
-    materialList = document.getElementById('material-list');
-    formMaterial = document.getElementById('form-material');
-    rangeFill = document.getElementById('range-fill');
-    areaPresets = document.getElementById('area-presets');
+    calcLinesEl = document.getElementById('calc-lines');
+    addLineBtn = document.getElementById('calc-lines-add');
     previewRoot = document.querySelector('.calculator__preview');
     totalEl = document.getElementById('result-total');
+    totalAreaEl = document.getElementById('calc-total-area');
 
-    renderMaterialList();
-    setMaterialId(MATERIALS[0].id, false);
-    updateRangeFill(areaRange.value);
+    items = [createLine(MATERIALS[0].id, 150)];
+    activeLineId = items[0].id;
 
     try {
-      var state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (state) {
-        if (state.area) setAreaValue(state.area);
-        if (state.materialId) setMaterialId(state.materialId, false);
+      var stored = migrateStoredState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+      if (stored && stored.items) {
+        items = normalizeState(stored.items);
+        activeLineId = stored.activeLineId || items[0].id;
       }
     } catch (e) { /* ignore */ }
 
+    renderCalcLines();
+    setActiveLine(activeLineId);
+
     function getState() {
-      return {
-        area: areaInput.value,
-        materialId: materialInput.value,
-      };
+      return { items: syncItemsFromDom(), activeLineId: activeLineId };
     }
 
     function commitResult(result) {
+      if (!result.isValid) {
+        renderPending(getValidationMessage(result));
+        return null;
+      }
       document.getElementById('area-warn').hidden = true;
       renderResult(result);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
@@ -267,69 +439,34 @@ const FasadCalculator = (function () {
       return result;
     }
 
-    function recalcFromSlider() {
-      setAreaValue(areaRange.value);
-      return commitResult(calculate(getState()));
-    }
-
-    function recalcFromText() {
-      var raw = areaInput.value;
-      var parsed = parseArea(raw);
-
-      if (raw.trim() === '') {
-        renderPending('Введите площадь — расчёт появится после ввода числа.');
-        return null;
-      }
-
-      if (parsed === null) {
-        renderPending('Допустимы только цифры.');
-        return null;
-      }
-
-      if (parsed < AREA_MIN) {
-        renderPending('Меньше 10 м² — допишите число или кликните вне поля.');
-        updateRangeFill(parsed);
-        return null;
-      }
-
-      if (parsed > AREA_MAX) {
-        renderPending('Максимум 10 000 м² — значение скорректируется при выходе из поля.');
-        setAreaValue(AREA_MAX);
-        return commitResult(calculate({ area: AREA_MAX, materialId: materialInput.value }));
-      }
-
-      setAreaValue(parsed);
-      return commitResult(calculate(getState()));
-    }
-
-    function finalizeTextInput() {
-      setAreaValue(areaInput.value);
-      return commitResult(calculate(getState()));
-    }
-
     recalc = function () {
-      if (parseArea(areaInput.value) !== null && parseArea(areaInput.value) >= AREA_MIN) recalcFromText();
-      else recalcFromSlider();
+      syncItemsFromDom();
+      return commitResult(calculate({ items: items }));
     };
 
-    if (areaPresets) {
-      areaPresets.querySelectorAll('.area-preset').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          setAreaValue(btn.dataset.area);
-          commitResult(calculate(getState()));
-        });
+    if (addLineBtn) {
+      addLineBtn.addEventListener('click', function () {
+        if (items.length >= MAX_LINES) return;
+        syncItemsFromDom();
+        var nextMaterial = MATERIALS[Math.min(items.length, MATERIALS.length - 1)];
+        var newLine = createLine(nextMaterial.id, '');
+        items.push(newLine);
+        activeLineId = newLine.id;
+        renderCalcLines();
+        var newRow = calcLinesEl.querySelector('[data-id="' + newLine.id + '"] .calc-line__area-input');
+        if (newRow) newRow.focus();
+        recalc();
       });
     }
 
-    areaRange.addEventListener('input', recalcFromSlider);
-    areaInput.addEventListener('input', recalcFromText);
-    areaInput.addEventListener('blur', finalizeTextInput);
-    areaInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); areaInput.blur(); }
-    });
-
-    return recalcFromText() || recalcFromSlider();
+    return recalc();
   }
 
-  return { init: init, calculate: calculate, formatMoney: formatMoney, setMaterialId: setMaterialId, MATERIALS: MATERIALS };
+  return {
+    init: init,
+    calculate: calculate,
+    formatMoney: formatMoney,
+    getBreakdownText: getBreakdownText,
+    MATERIALS: MATERIALS,
+  };
 })();

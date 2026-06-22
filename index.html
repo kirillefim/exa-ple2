@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="images/hero-bg.webp" type="image/webp">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/styles-ext.css">
 </head>
@@ -17,7 +18,7 @@
   <header class="header header--dark" id="header">
     <div class="container header__inner">
       <a class="logo" href="#dst">
-        <span class="logo__mark">FM</span>
+        <img class="logo__mark" src="images/logo.png" alt="" width="40" height="40">
         <span class="logo__text">ФасадМикс</span>
       </a>
       <nav class="nav" id="nav" aria-label="Навигация">
@@ -41,7 +42,19 @@
 
   <main>
     <section class="hero" id="hero">
-      <div class="hero__ribbon" id="hero-ribbon" aria-hidden="true"></div>
+      <div class="hero__bg" aria-hidden="true">
+        <picture>
+          <source type="image/webp" srcset="images/hero-bg.webp">
+          <img
+            id="hero-bg-img"
+            src="images/hero-bg.jpg"
+            alt=""
+            width="2048"
+            height="1536"
+            fetchpriority="high"
+            decoding="sync">
+        </picture>
+      </div>
       <div class="hero__overlay"></div>
       <div class="container hero__content">
         <div class="hero__text reveal">
@@ -82,7 +95,7 @@
       <div class="container">
         <p class="section-label">Наши услуги</p>
         <h2 class="section-title">Наши услуги по отделке фасадов</h2>
-        <div class="service-cards" id="main-services"></div>
+        <div class="ind-collections" id="main-services"></div>
         <div class="section-actions section-actions--row">
           <a class="btn btn--primary" href="#contact">Заказать отделку фасадов</a>
           <a class="btn btn--outline" href="#contact">Скачать свод технических решений по СФТК</a>
@@ -147,56 +160,32 @@
         </div>
         <div class="calc-block" id="calculator-tool">
           <h3 class="calc-block__title">Калькулятор предварительной стоимости</h3>
-          <p class="calc-block__lead">Укажите площадь и материал — получите ориентировочную сумму. Точная смета после бесплатного выезда замерщика.</p>
+          <p class="calc-block__lead">Добавьте материалы и площади — получите ориентировочную сумму. Можно указать несколько видов облицовки для разных сторон фасада.</p>
           <div class="calculator">
             <div class="calculator__preview" aria-live="polite">
               <div class="calculator__preview-media">
                 <img id="material-preview" src="images/materials/wet-facade-texture.png" alt="Мокрый фасад (штукатурка)">
               </div>
               <div class="calculator__preview-info">
-                <p class="calculator__preview-label">Выбранный материал</p>
+                <p class="calculator__preview-label">Активная позиция</p>
                 <h4 class="calculator__preview-name" id="material-preview-name">Мокрый фасад (штукатурка)</h4>
                 <p class="calculator__preview-price" id="material-preview-price">650 ₽/м²</p>
                 <p class="calculator__preview-stock" id="material-stock">В наличии: 2 000 м²</p>
               </div>
             </div>
             <div class="calculator__form">
-              <div class="field">
-                <label for="area">Площадь фасада, м²</label>
-                <div class="area-presets" id="area-presets">
-                  <button type="button" class="area-preset" data-area="100">Дом ~100 м²</button>
-                  <button type="button" class="area-preset area-preset--active" data-area="150">~150 м²</button>
-                  <button type="button" class="area-preset" data-area="200">Коттедж ~200 м²</button>
-                  <button type="button" class="area-preset" data-area="1000">МКД ~1000 м²</button>
-                </div>
-                <div class="range-row">
-                  <div class="range-custom">
-                    <div class="range-custom__track">
-                      <div class="range-custom__fill" id="range-fill"></div>
-                    </div>
-                    <div class="range-custom__scale" aria-hidden="true">
-                      <span>10</span>
-                      <span>10 000</span>
-                    </div>
-                    <input type="range" id="area-range" min="10" max="10000" value="150" step="1" aria-describedby="area-hint">
-                  </div>
-                  <div class="area-input-group">
-                    <input type="text" id="area" inputmode="numeric" value="150" autocomplete="off" aria-label="Площадь в квадратных метрах">
-                    <span class="area-input-group__unit">м²</span>
-                  </div>
-                </div>
-                <small class="hint" id="area-hint">От 10 до 10 000 м²</small>
+              <div class="field field--calc-lines">
+                <span class="field-label" id="calc-lines-label">Материалы и площади</span>
+                <p class="calc-lines-hint">Каждая строка — отдельный вид облицовки и его площадь в м².</p>
+                <div class="calc-lines" id="calc-lines" role="list" aria-labelledby="calc-lines-label"></div>
+                <button type="button" class="btn btn--outline btn--sm calc-lines-add" id="calc-lines-add">+ Добавить материал</button>
                 <small class="hint hint--warn" id="area-warn" hidden></small>
-              </div>
-              <div class="field">
-                <span class="field-label" id="material-label">Материал облицовки</span>
-                <div class="material-list" id="material-list" role="radiogroup" aria-labelledby="material-label"></div>
-                <input type="hidden" id="material" value="wet_facade">
+                <p class="calc-total-area">Общая площадь: <strong id="calc-total-area">—</strong></p>
               </div>
             </div>
             <aside class="calculator__result">
               <p class="calculator__result-label">Предварительная смета</p>
-              <p class="calculator__formula" id="result-formula">150 м² × 650 ₽/м²</p>
+              <ul class="result-breakdown" id="result-breakdown" aria-live="polite"></ul>
               <dl class="result-list">
                 <div><dt>Базовая стоимость</dt><dd id="result-base">—</dd></div>
                 <div class="result-list__discount" id="discount-row" hidden><dt>Скидка</dt><dd id="result-discount">—</dd></div>
@@ -294,7 +283,7 @@
     <div class="container footer__grid">
       <div>
         <a class="logo logo--footer" href="#dst">
-          <span class="logo__mark">FM</span>
+          <img class="logo__mark" src="images/logo.png" alt="" width="40" height="40">
           <span class="logo__text">ФасадМикс</span>
         </a>
         <p class="footer__tagline">Фасадные работы «под ключ» с договором и 5-летней гарантией.</p>
@@ -331,6 +320,7 @@
   <script src="js/calculator.js"></script>
   <script src="js/form.js"></script>
   <script src="js/theme.js"></script>
+  <script src="js/services-collections.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

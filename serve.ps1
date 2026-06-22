@@ -24,6 +24,7 @@ $mimes = @{
     '.json' = 'application/json; charset=utf-8'
     '.png'  = 'image/png'
     '.webp' = 'image/webp'
+    '.webp' = 'image/webp'
     '.jpg'  = 'image/jpeg'
     '.jpeg' = 'image/jpeg'
     '.svg'  = 'image/svg+xml; charset=utf-8'
